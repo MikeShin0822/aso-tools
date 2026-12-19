@@ -1,0 +1,70 @@
+name: Daily game ASO
+
+on:
+  schedule:
+    - cron: '17 22 * * *' # 07:17 Asia/Seoul the next day
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/daily.yml', 'daily.json']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scout-daily
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SCOUT_OUTPUT: ${{ runner.temp }}/scout-data
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Verify the collector and dashboard
+        run: |
+          npm ci --ignore-scripts
+          npm test
+          npm run build
+      - name: Load the previous report branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init --quiet -b scout-data "$SCOUT_OUTPUT"
+          cd "$SCOUT_OUTPUT"
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          export HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          ref=$(git --config-env=http.extraHeader=HEADER ls-remote --heads origin refs/heads/scout-data)
+          if [[ -n "$ref" ]]; then
+            git --config-env=http.extraHeader=HEADER fetch --depth=1 origin refs/heads/scout-data
+            git checkout --detach FETCH_HEAD
+          fi
+      - name: Collect stores and calculate opportunities
+        run: npm run daily
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scout-daily-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.SCOUT_OUTPUT }}/README.md
+            ${{ env.SCOUT_OUTPUT }}/latest.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Publish only report files to scout-data
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd "$SCOUT_OUTPUT"
+          git add -- README.md latest.json history
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Update game ASO report $(TZ=Asia/Seoul date +%F)"
+          export HEADER="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git --config-env=http.extraHeader=HEADER push origin HEAD:refs/heads/scout-data

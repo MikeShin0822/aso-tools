@@ -1,0 +1,12 @@
+[
+  { "q": "복싱 게임", "topic": "boxing" },
+  { "q": "골프 게임", "topic": "golf" },
+  { "q": "퍼즐 게임", "topic": "puzzle" },
+  { "q": "파쿠르 게임", "topic": "parkour" },
+  { "q": "서핑 게임", "topic": "surfing" },
+  { "q": "테니스 게임", "topic": "tennis" },
+  { "q": "농구 게임", "topic": "basketball" },
+  { "q": "축구 게임", "topic": "football" },
+  { "q": "레이싱 게임", "topic": "racing" },
+  { "q": "전략 게임", "topic": "strategy" }
+]
