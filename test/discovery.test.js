@@ -33,6 +33,33 @@ const sample = (i, counts = [10, 20, 30]) => ({
 const series = () => [0, 1, 2].map((i) => sample(i))
 const evaluate = (ss) => insights(ss, at(2)).groups[0]
 
+test('Localized Apple star labels retain their original 1–5 values across languages', () => {
+  const cards = [
+    ['星1個', '広告'],
+    ['2 星', '付费'],
+    ['3 étoiles', 'contrôle'],
+    ['4 Sterne', 'Werbung'],
+    ['5 stars', 'server'],
+  ]
+  const stats = reviewStats(
+    parse(
+      cards
+        .map(
+          ([label, body]) =>
+            '<section><div><ol class="stars" aria-label="' +
+            label +
+            '"></ol><div class="review-header"></div></div><p class="content">' +
+            body +
+            '</p></section>',
+        )
+        .join(''),
+    ),
+    'apple',
+  )
+  assert.deepEqual([stats.low, stats.mid, stats.high, stats.tagged], [2, 1, 2, 5])
+  assert.equal(stats.topics.ads.low, 1)
+  assert.equal(stats.topics.pay.low, 1)
+})
 test('Apple review copies, repeated words and author text do not leak or double count', () => {
   const card =
     '<section><div><ol class="stars" aria-label="별 2 개"></ol><div class="review-header">private 광고</div></div><div><p class="content">서버 오류 오류</p></div></section>'

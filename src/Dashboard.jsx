@@ -99,7 +99,10 @@ function Choice({ label, value, change, options, children }) {
 }
 
 function useData() {
-  const [data, setData] = useState(null),
+  const [data, setData] = useState(() => {
+      const embedded = hosted && document.getElementById('report-data')
+      return embedded ? JSON.parse(embedded.textContent) : null
+    }),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('')
   const lock = useRef(false),
@@ -126,7 +129,7 @@ function useData() {
           ? '로컬 배치 보고서를 확인할 수 없습니다.'
           : '최신 수집 결과를 불러오지 못했습니다.',
       )
-      if (hosted && !last.current) {
+      if (hosted && !last.current && !document.getElementById('report-data')) {
         try {
           const backup = await (await fetch('./snapshot.json')).json()
           if (backup.schema === 1) setData(backup)
@@ -322,7 +325,9 @@ function Ratings({ stats, choose }) {
               </button>
             )
           })}
-        {!r.topics.some((t) => t.low) && <span>해당 언급 없음</span>}
+        {!r.topics.some((t) => t.low) && (
+          <span>{r.count ? '해당 언급 없음' : '리뷰 표본 없음'}</span>
+        )}
       </div>
     </section>
   )
@@ -513,6 +518,77 @@ function GenreTable({ stats, market, choose, full = false }) {
   )
 }
 
+function Comparison({ stats, span }) {
+  const previous = stats.previous
+  const rows = {
+    games: '관측 게임',
+    genres: '분석 장르',
+    picks: '추천 장르',
+    competition: '경쟁 중앙값',
+    demand: '수요 중앙값',
+    rating: '평점 중앙값',
+    samples: '리뷰 표본',
+    lowPct: '1~2점 비율',
+  }
+  const label = (p) =>
+    p.start.slice(5).replace('-', '/') +
+    (span === 1 ? '' : ' – ' + p.end.slice(5).replace('-', '/'))
+  const show = (p, key) =>
+    !p.days || p[key] == null ? '—' : fmt(p[key], 2) + (key === 'lowPct' ? '%' : '')
+  return (
+    <section className="box comparison">
+      <div className="panel-head">
+        <h2>{span === 1 ? '전일' : '직전 ' + span + '일'} 비교</h2>
+      </div>
+      <div className="table-wrap">
+        <table aria-label="선택 기간과 직전 기간 비교">
+          <thead>
+            <tr>
+              <th scope="col">지표</th>
+              <th scope="col">
+                선택 기간<small>{label(stats)}</small>
+              </th>
+              <th scope="col">
+                직전 기간<small>{label(previous)}</small>
+              </th>
+              <th scope="col">증감</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">관측일</th>
+              <td>
+                {stats.days}/{span}일
+              </td>
+              <td>
+                {previous.days}/{span}일
+              </td>
+              <td>—</td>
+            </tr>
+            {Object.entries(rows).map(([key, name]) => {
+              const change =
+                stats.comparable && stats[key] != null && previous[key] != null
+                  ? +(stats[key] - previous[key]).toFixed(2)
+                  : null
+              return (
+                <tr key={key}>
+                  <th scope="row">{name}</th>
+                  <td>{show(stats, key)}</td>
+                  <td>{show(previous, key)}</td>
+                  <td>
+                    {change == null
+                      ? '—'
+                      : (change > 0 ? '+' : '') + fmt(change, 2) + (key === 'lowPct' ? '%p' : '')}
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )
+}
 function Trend({ stats, market, span }) {
   const [metric, setMetric] = useState('games')
   const n = span === 1 ? 7 : span
@@ -526,57 +602,65 @@ function Trend({ stats, market, span }) {
     : points.findLastIndex((p) => p?.[metric] != null)
   const max = Math.max(1, ...points.map((p) => p?.[metric] ?? 0))
   return (
-    <section className="box data-panel">
-      <div className="panel-head">
-        <h2>최근 {n}일 추이</h2>
-        <Choice
-          label="추이 지표"
-          value={metric}
-          change={setMetric}
-          options={Object.entries(metricNames)}
-        />
-      </div>
-      <p className="readout" aria-live="polite">
-        {ix >= 0
-          ? days[ix] +
-            '　' +
-            metricNames[metric] +
-            '  ' +
-            fmt(points[ix]?.[metric], 2) +
-            (metric === 'lowPct' && points[ix]?.[metric] != null ? '%' : '')
-          : '관측 자료 부족'}
-      </p>
-      <div className="timeline">
-        {days.map((d, i) => {
-          const value = points[i]?.[metric]
-          return (
-            <button
-              key={d}
-              aria-label={d + ' ' + metricNames[metric] + ' ' + fmt(value)}
-              aria-pressed={i === ix}
-              onFocus={() => setSelected(d)}
-              onClick={() => setSelected(d)}
-              onMouseEnter={() => setSelected(d)}
-            >
-              {value != null ? (
-                <i style={{ height: Math.max(2, (100 * value) / max) + '%' }} />
-              ) : (
-                <b>·</b>
-              )}
-              <small>
-                {n === 7 || i % 6 === 0 || i === n - 1 ? d.slice(5).replace('-', '/') : ''}
-              </small>
-            </button>
-          )
-        })}
-      </div>
-      <p className="fine">
-        점은 자료가 없는 날입니다.{' '}
-        {stats.comparable
-          ? '직전 같은 기간의 정상 관측과 비교했습니다.'
-          : '이전 기간과 현재 기간의 관측이 모두 완료되면 증감을 표시합니다.'}
-      </p>
-    </section>
+    <div className="period-pair">
+      <section className="box data-panel">
+        <div className="panel-head">
+          <h2>최근 {n}일 추이</h2>
+          <Choice
+            label="추이 지표"
+            value={metric}
+            change={setMetric}
+            options={Object.entries(metricNames)}
+          />
+        </div>
+        <p className="readout" aria-live="polite">
+          {ix >= 0
+            ? days[ix] +
+              '　' +
+              metricNames[metric] +
+              '  ' +
+              fmt(points[ix]?.[metric], 2) +
+              (metric === 'lowPct' && points[ix]?.[metric] != null ? '%' : '')
+            : '관측 자료 부족'}
+        </p>
+        <div className="timeline">
+          {days.map((d, i) => {
+            const value = points[i]?.[metric]
+            return (
+              <button
+                key={d}
+                aria-label={d + ' ' + metricNames[metric] + ' ' + fmt(value)}
+                aria-pressed={i === ix}
+                onFocus={() => setSelected(d)}
+                onClick={() => setSelected(d)}
+                onMouseEnter={() => setSelected(d)}
+              >
+                {value != null ? (
+                  <i style={{ height: Math.max(2, (100 * value) / max) + '%' }} />
+                ) : (
+                  <b>·</b>
+                )}
+                <small>
+                  {n === 7 || i % 6 === 0 || i === n - 1 ? d.slice(5).replace('-', '/') : ''}
+                </small>
+              </button>
+            )
+          })}
+        </div>
+        <p className="fine">
+          점은 자료가 없는 날입니다.{' '}
+          {stats.comparable
+            ? '비율 증감은 퍼센트포인트(%p)로 표시합니다.'
+            : '두 기간 모두 빠진 날과 부분 수집이 없을 때만 증감을 표시합니다.'}
+        </p>
+        {(stats.partialDays > 0 || stats.previous.partialDays > 0) && (
+          <p className="fine">
+            일부 수집 · 선택 기간 {stats.partialDays}일, 직전 기간 {stats.previous.partialDays}일
+          </p>
+        )}
+      </section>
+      <Comparison stats={stats} span={span} />
+    </div>
   )
 }
 const appLink = (market, id) =>
@@ -698,7 +782,15 @@ function Reviews({ stats, market, tag, setTag }) {
                 </button>
               ))}
           </div>
-          {!stats.reviews.low && <p className="missing">낮은 별점 표본이 없습니다.</p>}
+          {!stats.reviews.topics.some((t) => t.low) && (
+            <p className="missing">
+              {stats.reviews.low
+                ? '낮은 별점에서 분류된 주제가 없습니다.'
+                : stats.reviews.count
+                  ? '낮은 별점 표본이 없습니다.'
+                  : '이 기간에 확인된 공개 리뷰가 없습니다.'}
+            </p>
+          )}
           <p className="fine">
             별점은 리뷰 전체에 대한 평가입니다. 한 리뷰에서 여러 주제를 언급할 수 있습니다.
           </p>
@@ -748,9 +840,11 @@ function Coverage({ data, span, select }) {
                 '최근 수집 KST',
                 '관측일',
                 '최근 성공 / 요청',
-                '일부 수집',
                 '게임',
                 '리뷰',
+                '경쟁 중앙값',
+                '수요 중앙값',
+                '추천 장르',
                 '상태',
               ].map((l) => (
                 <th key={l}>{l}</th>
@@ -774,16 +868,18 @@ function Coverage({ data, span, select }) {
                     {s.days} / {span}
                   </td>
                   <td>{p ? p.ok + ' / ' + p.total : '—'}</td>
-                  <td>{p?.partial ?? '—'}</td>
-                  <td>{s.games}</td>
-                  <td>{s.samples}</td>
+                  <td>{s.days ? fmt(s.games) : '—'}</td>
+                  <td>{s.days ? fmt(s.samples) : '—'}</td>
+                  <td>{fmt(s.competition)}</td>
+                  <td>{fmt(s.demand)}</td>
+                  <td>{s.days ? fmt(s.picks) : '—'}</td>
                   <td>
                     {!today
                       ? '갱신 대기'
                       : !p.ok
                         ? '수집 실패'
                         : p.partial || p.ok < p.total
-                          ? '일부 수집'
+                          ? '일부 수집 (' + (p.partial + p.total - p.ok) + ')'
                           : '정상'}
                   </td>
                 </tr>
@@ -794,7 +890,8 @@ function Coverage({ data, span, select }) {
       </div>
       <p className="fine">
         예약 시각은 한국 시간 매일 오전 7시 17분입니다. GitHub 대기열에 따라 실제 처리 시각은 달라질
-        수 있습니다. 일부 수집은 상세 정보나 보조 차트가 누락된 경우를 포함합니다.
+        수 있습니다. 일부 수집은 상세 정보나 보조 차트가 누락된 경우를 포함합니다. 게임부터 추천
+        장르까지는 선택한 기간의 지표입니다. 시장명을 누르면 상세 분석이 열립니다.
       </p>
       <div className="evidence-links">
         <a target="_blank" rel="noreferrer" href={repo + '/tree/scout-data'}>
@@ -887,10 +984,7 @@ function Dashboard() {
                     ' – ' +
                     dayLabel(day) +
                     '　' +
-                    stats.days +
-                    '/' +
-                    span +
-                    '일 관측'}
+                    (view === 3 ? '전체 시장' : stats.days + '/' + span + '일 관측')}
               </p>
             )}
           </div>

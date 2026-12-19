@@ -67,3 +67,28 @@ test('Each country and store is independent and later review samples replace pre
   assert.equal(d.markets[1].periods[7].reviews.low, 3)
   assert.equal(d.markets[1].periods[1].demand, null)
 })
+
+test('Rolling weeks use the median of daily scores, preserve gaps and require an end-date observation for picks', () => {
+  const source = Array.from({ length: 14 }, (_, i) => make(i - 13))
+  for (const item of source.slice(-2)) {
+    for (const row of item.rows) row.match = 'exact'
+  }
+  const m = buildDashboard(source, date(0)).markets[0]
+  const week = m.periods[7]
+  const central = m.timeline
+    .slice(-7)
+    .map((x) => x.competition)
+    .sort((a, b) => a - b)[3]
+  assert.equal(week.competition, central)
+  assert.ok(week.competition < m.periods[1].competition)
+  assert.equal(week.previous.end, date(-7))
+  assert.equal(week.previous.start, date(-13))
+  assert.equal(week.previous.picks, 1)
+  assert.equal(week.picks, 0)
+  assert.equal(week.groups[0].verdict, 'skip')
+  const gap = buildDashboard(source.slice(0, -2), date(0)).markets[0].periods[7]
+  assert.equal(gap.days, 5)
+  assert.equal(gap.comparable, false)
+  assert.equal(gap.groups[0].reason, '마지막 날 미관측')
+  assert.equal(gap.picks, 0)
+})
