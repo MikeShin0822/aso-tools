@@ -117,7 +117,7 @@ test('Never mix countries, modes, changed queries, incomplete days, or old obser
   assert.equal(insights(series(), at(3)).groups[0].verdict, 'wait')
   assert.equal(insights(series(), '2026-12-30').groups.length, 0)
 })
-test('History persists between runs, excludes raw data, preserves valid observations, expires after 35 days', (t) => {
+test('History persists between runs, excludes raw data, preserves valid observations, retains the previous 30-day comparison and expires after 67 days', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'scout-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const ss = series()
@@ -132,7 +132,7 @@ test('History persists between runs, excludes raw data, preserves valid observat
   assert.throws(() => publish(dir, [failed]), /직전/)
   assert.equal(readFileSync(file, 'utf8'), original)
   assert.equal(byDay([ss[2], failed])[0].status, 'ok')
-  publish(dir, [{ ...ss[2], capturedAt: '2027-02-01T00:00:00Z' }])
+  publish(dir, [{ ...ss[2], capturedAt: '2027-03-01T00:00:00Z' }])
   assert.ok(!existsSync(join(dir, 'history', at(2) + '.json')))
 })
 test('Discovers a new niche from distinct titles beyond top ten, rejects single-publisher and duplicate-only clusters', (t) => {

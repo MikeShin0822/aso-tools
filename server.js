@@ -24,10 +24,14 @@ async function readJSON(req) {
     throw new Invalid('잘못된 JSON입니다.')
   }
 }
-const dailyUrl = 'https://raw.githubusercontent.com/MikeShin0822/aso-tools/refs/heads/scout-data/latest.json'
+const dailyUrl =
+  'https://raw.githubusercontent.com/MikeShin0822/aso-tools/refs/heads/scout-data/latest.json'
 
-export async function readDaily(transport = fetch) {
-  const res = await transport(dailyUrl, { signal: AbortSignal.timeout(12000), redirect: 'error' })
+export async function readDaily(transport = fetch, dashboard = false) {
+  const res = await transport(
+    dashboard ? dailyUrl.replace('latest.json', 'dashboard.json') : dailyUrl,
+    { signal: AbortSignal.timeout(12000), redirect: 'error' },
+  )
   if (!res.ok) throw Error('HTTP ' + res.status)
   const chunks = []
   let size = 0
@@ -37,13 +41,14 @@ export async function readDaily(transport = fetch) {
     chunks.push(chunk)
   }
   const report = JSON.parse(Buffer.concat(chunks))
-  if (!Array.isArray(report?.groups) || !report.rules || !report.asOf)
+  if (!Array.isArray(dashboard ? report?.markets : report?.groups) || !report.rules || !report.asOf)
     throw Error('보고서 형식 오류')
   return report
 }
 export function serve(db, collect = collector(db)) {
   let busy = false,
-    cachedDaily
+    cachedDaily,
+    cachedDashboard
   return createServer(async (req, res) => {
     const json = (value, status = 200) => {
       res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' })
@@ -71,6 +76,30 @@ export function serve(db, collect = collector(db)) {
         }
       }
       if (req.method !== 'GET') return json({ error: '지원하지 않는 요청입니다.' }, 405)
+      if (path === '/api/dashboard') {
+        if (searchParams.get('source') === 'batch') {
+          try {
+            return json(
+              JSON.parse(
+                readFileSync(
+                  join(process.env.SCOUT_OUTPUT || 'data/daily', 'dashboard.json'),
+                  'utf8',
+                ),
+              ),
+            )
+          } catch {
+            return json({ error: '로컬 배치 데이터가 없습니다.' }, 404)
+          }
+        }
+        try {
+          if (!cachedDashboard || Date.now() >= cachedDashboard.until)
+            cachedDashboard = { until: Date.now() + 60000, request: readDaily(fetch, true) }
+          return json(await cachedDashboard.request)
+        } catch {
+          cachedDashboard = null
+          return json({ error: '대시보드 업데이트를 불러오지 못했습니다.' }, 502)
+        }
+      }
       if (path === '/api/insights') {
         const source = searchParams.get('source') || 'local'
         if (source === 'local') return json(insights(db.recent(rules.window)))

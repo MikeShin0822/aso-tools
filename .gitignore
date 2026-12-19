@@ -8,3 +8,5 @@ data/
 *.sqlite-*
 *.log
 coverage/
+
+dist-dashboard/

@@ -12,7 +12,8 @@
     "serve": "node server.js",
     "test": "node --test",
     "collect": "node collect.js",
-    "daily": "node daily.js"
+    "daily": "node daily.js",
+    "build:dashboard": "vite build --mode standalone --outDir dist-dashboard"
   },
   "dependencies": {
     "lucide-react": "1.94.0",
