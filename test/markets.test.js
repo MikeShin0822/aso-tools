@@ -4,6 +4,12 @@ import { collectionPlan } from '../lib/plan.js'
 import { related, inferTopic } from '../lib/catalog.js'
 import jobs from '../daily.json' with { type: 'json' }
 import markets from '../markets.json' with { type: 'json' }
+test('A runner with a surfing name does not inflate the water-sports cohort', () => {
+  const spec = { topic: 'surfing', q: 'surfing games' }
+  assert.equal(related('Subway Surfers City', spec), false)
+  assert.equal(related('Subway Surfers', { ...spec, q: 'Subway Surfers' }), true)
+  assert.equal(related('True Surf', spec), true)
+})
 test('Seven localized markets collect every base genre exactly once per store', () => {
   const list = collectionPlan(jobs, markets)
   assert.equal(list.length, 140)
