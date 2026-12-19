@@ -233,6 +233,11 @@ function Reviews({ group }) {
         공개 상세 페이지에 노출된 리뷰 표본입니다. 한 리뷰가 여러 주제를 언급할 수 있습니다. 별점은
         리뷰 전체에 매겨진 값입니다.
       </p>
+      {group.apps.some((a) => a.reviewsAt) && (
+        <p className="note">
+          상세 페이지를 다시 읽지 못한 게임은 같은 날 앞서 확인한 리뷰 집계를 사용했습니다.
+        </p>
+      )}
       {recurring && (
         <p className="hypothesis">
           <b>

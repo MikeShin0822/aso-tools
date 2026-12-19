@@ -188,3 +188,30 @@ test('Niche enrichment shares one review summary per id, respects its budget and
   assert.equal(other.rows[1].reviews.count, 1)
   assert.equal(s.rows[2].reviews, null)
 })
+
+test('A partial same-day retry preserves earlier reviews, never reuses them tomorrow and keeps fresh counters', (t) => {
+  const out = mkdtempSync(join(tmpdir(), 'retry-'))
+  t.after(() => rmSync(out, { recursive: true, force: true }))
+  const first = sample(0)
+  const retry = { ...sample(0), capturedAt: at(0) + 'T03:00:00Z', status: 'partial' }
+  retry.rows[0].ratings = 900
+  delete retry.rows[0].reviews
+  retry.rows[1].reviews = { count: 0, topics: {} }
+  for (const list of [
+    [first, retry],
+    [retry, first],
+  ]) {
+    const [saved] = byDay(list)
+    assert.equal(saved.rows[0].ratings, 900)
+    assert.equal(saved.rows[0].reviewsAt, first.capturedAt)
+    assert.equal(saved.rows[1].reviews.count, 0)
+  }
+  publish(out, [first])
+  const result = publish(out, [retry])
+  assert.equal(result.run.reused, 1)
+  assert.equal(result.run.reviews, 2)
+  assert.equal(result.groups[0].apps[0].reviewsAt, first.capturedAt)
+  const following = publish(out, [{ ...retry, capturedAt: at(1) + 'T03:00:00Z' }])
+  assert.equal(following.run.reused, 0)
+  assert.equal(following.run.reviews, 1)
+})
