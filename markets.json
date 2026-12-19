@@ -1,0 +1,74 @@
+{
+  "US": {
+    "boxing": "boxing games",
+    "golf": "golf games",
+    "puzzle": "puzzle games",
+    "parkour": "parkour games",
+    "surfing": "surfing games",
+    "tennis": "tennis games",
+    "basketball": "basketball games",
+    "football": "soccer games",
+    "racing": "racing games",
+    "strategy": "strategy games"
+  },
+  "JP": {
+    "boxing": "ボクシングゲーム",
+    "golf": "ゴルフゲーム",
+    "puzzle": "パズルゲーム",
+    "parkour": "パルクールゲーム",
+    "surfing": "サーフィンゲーム",
+    "tennis": "テニスゲーム",
+    "basketball": "バスケゲーム",
+    "football": "サッカーゲーム",
+    "racing": "レースゲーム",
+    "strategy": "戦略ゲーム"
+  },
+  "DE": {
+    "boxing": "Boxspiele",
+    "golf": "Golfspiele",
+    "puzzle": "Puzzlespiele",
+    "parkour": "Parkour Spiele",
+    "surfing": "Surfen Spiele",
+    "tennis": "Tennisspiele",
+    "basketball": "Basketball Spiele",
+    "football": "Fußballspiele",
+    "racing": "Rennspiele",
+    "strategy": "Strategiespiele"
+  },
+  "FR": {
+    "boxing": "jeux de boxe",
+    "golf": "jeux de golf",
+    "puzzle": "jeux de puzzle",
+    "parkour": "jeux de parkour",
+    "surfing": "jeux de surf",
+    "tennis": "jeux de tennis",
+    "basketball": "jeux de basket",
+    "football": "jeux de football",
+    "racing": "jeux de course",
+    "strategy": "jeux de stratégie"
+  },
+  "AU": {
+    "boxing": "boxing games",
+    "golf": "golf games",
+    "puzzle": "puzzle games",
+    "parkour": "parkour games",
+    "surfing": "surfing games",
+    "tennis": "tennis games",
+    "basketball": "basketball games",
+    "football": "soccer games",
+    "racing": "racing games",
+    "strategy": "strategy games"
+  },
+  "CN": {
+    "boxing": "拳击游戏",
+    "golf": "高尔夫游戏",
+    "puzzle": "益智游戏",
+    "parkour": "跑酷游戏",
+    "surfing": "冲浪游戏",
+    "tennis": "网球游戏",
+    "basketball": "篮球游戏",
+    "football": "足球游戏",
+    "racing": "赛车游戏",
+    "strategy": "策略游戏"
+  }
+}
