@@ -818,6 +818,11 @@ function Reviews({ stats, market, tag, setTag }) {
   )
 }
 function Coverage({ data, span, select }) {
+  const countries = Object.keys(regions)
+  const rows = data.markets.toSorted(
+    (a, b) =>
+      countries.indexOf(a.country) - countries.indexOf(b.country) || a.store.localeCompare(b.store),
+  )
   return (
     <section className="box data-panel">
       <div className="panel-head">
@@ -852,7 +857,7 @@ function Coverage({ data, span, select }) {
             </tr>
           </thead>
           <tbody>
-            {data.markets.map((m) => {
+            {rows.map((m) => {
               const s = m.periods[span],
                 p = m.timeline.at(-1),
                 today = p?.date === data.asOf

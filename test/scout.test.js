@@ -304,3 +304,70 @@ test('Daily dashboard reads the fixed public report and rejects invalid or unava
     /404/,
   )
 })
+
+test('Daily rate limiting waits for Retry-After once and never retries a 403 or a long cooldown', async () => {
+  const url = 'https://itunes.apple.com/search'
+  const times = []
+  let calls = 0
+  const get = createClient({
+    retryRateLimits: true,
+    wait: async (ms) => times.push(ms),
+    transport: async () =>
+      ++calls === 2
+        ? new Response('recovered')
+        : new Response('', { status: 429, headers: { 'Retry-After': '120' } }),
+  })
+  assert.equal(await get(url, []), 'recovered')
+  assert.deepEqual(times, [3200, 120000])
+  await assert.rejects(get(url + '?term=d', []), /429/)
+  await assert.rejects(get(url + '?term=e', []), /접근 제한/)
+  assert.equal(calls, 3)
+  for (const [status, after] of [
+    [403, '0'],
+    [429, '600'],
+    [429, new Date(Date.now() + 600_000).toUTCString()],
+  ]) {
+    let total = 0
+    const limited = createClient({
+      retryRateLimits: true,
+      transport: async () => {
+        total++
+        return new Response('', { status, headers: { 'retry-after': after } })
+      },
+      wait: async (ms) => assert.equal(ms, 3200),
+    })
+    await assert.rejects(limited(url, []), new RegExp(String(status)))
+    await assert.rejects(limited(url + '?term=x', []), /접근 제한/)
+    assert.equal(total, 1)
+  }
+})
+test('Daily detail budget prioritizes matching games without changing Apple search positions', async () => {
+  const hits = []
+  const get = async (url) => {
+    if (url.includes('itunes.apple.com'))
+      return JSON.stringify({
+        resultCount: 3,
+        results: ['목장', '복싱 챔피언', '권투'].map((trackName, i) => ({
+          trackId: i + 1,
+          trackName,
+          genreIds: ['6014'],
+        })),
+      })
+    if (url.includes('apps.apple.com')) {
+      hits.push(url)
+      return '<script type="application/ld+json">{"@type":"SoftwareApplication","name":"sample"}</script>'
+    }
+    throw Error('no chart')
+  }
+  const result = await collectStore(get, spec, { relatedFirst: true, appleDetails: 1 })
+  assert.deepEqual(hits, ['https://apps.apple.com/kr/app/id2'])
+  assert.deepEqual(
+    result.rows.map((r) => [r.id, r.position]),
+    [
+      ['1', 1],
+      ['2', 2],
+      ['3', 3],
+    ],
+  )
+  assert.equal(result.rows[1].detail, true)
+})

@@ -13,12 +13,12 @@ const jobs = collectionPlan(
   process.argv[2] ? {} : read('markets.json'),
 )
 const out = process.env.SCOUT_OUTPUT || 'data/daily'
-const get = createClient()
+const get = createClient({ retryRateLimits: true })
 async function run(store) {
   const batch = []
   for (const spec of jobs.filter((j) => j.store === store)) {
     const limits = spec.country === 'KR' ? {} : { appleDetails: 1, playDetails: 5 }
-    const s = await collectStore(get, spec, limits)
+    const s = await collectStore(get, spec, { ...limits, relatedFirst: true })
     analyze(s)
     batch.push(s)
     console.log(
