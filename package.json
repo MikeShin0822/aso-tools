@@ -1,0 +1,26 @@
+{
+  "name": "aso-tools",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "npm run build && node server.js",
+    "build": "vite build",
+    "serve": "node server.js",
+    "test": "node --test",
+    "collect": "node collect.js"
+  },
+  "dependencies": {
+    "lucide-react": "1.94.0",
+    "parse5": "8.1.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "robots-parser": "3.1.2"
+  },
+  "devDependencies": {
+    "vite": "8.4.4"
+  }
+}

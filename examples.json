@@ -1,0 +1,5 @@
+[
+  { "q": "복싱 게임", "country": "KR", "store": "both", "topic": "boxing" },
+  { "q": "골프 게임", "country": "KR", "store": "both", "topic": "golf" },
+  { "q": "퍼즐 게임", "country": "KR", "store": "both", "topic": "puzzle" }
+]
