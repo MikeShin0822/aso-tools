@@ -24,7 +24,7 @@ npm start
 
 ## 매일 자동 수집
 
-[오늘의 장르·리뷰 보고서](https://github.com/MikeShin0822/aso-tools/tree/scout-data) · [GitHub Actions 실행 이력](https://github.com/MikeShin0822/aso-tools/actions/workflows/daily.yml) · [최신 JSON](https://raw.githubusercontent.com/MikeShin0822/aso-tools/scout-data/latest.json)
+[오늘의 장르·리뷰 보고서](https://github.com/MikeShin0822/aso-tools/tree/scout-data) · [GitHub Actions 실행 이력](https://github.com/MikeShin0822/aso-tools/actions/workflows/daily.yml) · [최신 JSON](https://raw.githubusercontent.com/MikeShin0822/aso-tools/refs/heads/scout-data/latest.json)
 
 [워크플로](.github/workflows/daily.yml)는 매일 **한국 시간 오전 7시 17분**에 실행하도록 예약했습니다. UTC로는 전날 22시 17분입니다. GitHub 대기열에 따라 지연될 수 있습니다. 컴퓨터를 켜 둘 필요가 없습니다.
 

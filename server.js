@@ -24,7 +24,7 @@ async function readJSON(req) {
     throw new Invalid('잘못된 JSON입니다.')
   }
 }
-const dailyUrl = 'https://raw.githubusercontent.com/MikeShin0822/aso-tools/scout-data/latest.json'
+const dailyUrl = 'https://raw.githubusercontent.com/MikeShin0822/aso-tools/refs/heads/scout-data/latest.json'
 
 export async function readDaily(transport = fetch) {
   const res = await transport(dailyUrl, { signal: AbortSignal.timeout(12000), redirect: 'error' })

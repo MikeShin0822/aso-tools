@@ -288,7 +288,7 @@ test('Daily dashboard reads the fixed public report and rejects invalid or unava
     await readDaily(async (url, options) => {
       assert.equal(
         url,
-        'https://raw.githubusercontent.com/MikeShin0822/aso-tools/scout-data/latest.json',
+        'https://raw.githubusercontent.com/MikeShin0822/aso-tools/refs/heads/scout-data/latest.json',
       )
       assert.equal(options.redirect, 'error')
       return Response.json(report)
