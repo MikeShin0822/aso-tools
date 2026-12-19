@@ -135,3 +135,56 @@ test('History persists between runs, excludes raw data, preserves valid observat
   publish(dir, [{ ...ss[2], capturedAt: '2027-02-01T00:00:00Z' }])
   assert.ok(!existsSync(join(dir, 'history', at(2) + '.json')))
 })
+test('Discovers a new niche from distinct titles beyond top ten, rejects single-publisher and duplicate-only clusters', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'niches-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const snapshots = series()
+  for (const s of snapshots) {
+    const rows = s.rows.map((r, i) => ({
+      ...r,
+      id: 'merge' + i,
+      match: 'none',
+      title: '머지 ' + i,
+      developer: 'Studio ' + i,
+    }))
+    s.rows.push(...Array(7).fill(s.rows[0]), ...rows)
+  }
+  const group = insights(snapshots, at(2)).groups.find((g) => g.derived)
+  assert.equal(group.genre, '머지')
+  assert.equal(group.size, 3)
+  assert.equal(group.verdict, 'pick')
+  let report
+  for (const s of snapshots) report = publish(dir, [s])
+  assert.deepEqual(
+    report.groups.find((g) => g.derived),
+    group,
+  )
+  const s = snapshots[2]
+  const hasNiche = (rows) => insights([{ ...s, rows }], at(2)).groups.some((g) => g.derived)
+  assert.equal(hasNiche(s.rows.map((r) => ({ ...r, developer: 'Studio' }))), false)
+  assert.equal(hasNiche([...s.rows.slice(0, 12), s.rows[10]]), false)
+  assert.equal(hasNiche(s.rows.map((r) => ({ ...r, unverified: true }))), false)
+})
+
+test('Niche enrichment shares one review summary per id, respects its budget and isolates failure', async () => {
+  const { enrichNicheReviews } = await import('../lib/collectors.js')
+  const original = sample(0)
+  const s = {
+    ...original,
+    rows: original.rows.map((r) => ({
+      ...r,
+      url: 'https://apps.apple.com/kr/app/id' + r.id,
+      reviews: null,
+    })),
+  }
+  const other = structuredClone(s)
+  const get = async (url) => {
+    if (url.endsWith('0')) throw Error('unavailable')
+    return '<script type="application/ld+json">{"@type":"SoftwareApplication","name":"test"}</script><section><div><ol class="stars" aria-label="별 5 개"></ol><div class="review-header">private</div></div><p class="content">광고가 없어요</p></section>'
+  }
+  const stats = await enrichNicheReviews(get, [s, other], [{ ...s, derived: true }], 2)
+  assert.deepEqual(stats, { requested: 2, failed: 1 })
+  assert.equal(s.rows[1].reviews.high, 1)
+  assert.equal(other.rows[1].reviews.count, 1)
+  assert.equal(s.rows[2].reviews, null)
+})

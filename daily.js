@@ -2,6 +2,9 @@ import { readFileSync, appendFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { normalize } from './lib/catalog.js'
 import { openDb, collector } from './lib/db.js'
+import { createClient } from './lib/network.js'
+import { observations } from './lib/insights.js'
+import { enrichNicheReviews } from './lib/collectors.js'
 import { publish } from './lib/report.js'
 
 const jobs = JSON.parse(readFileSync(process.argv[2] || 'daily.json', 'utf8'))
@@ -12,7 +15,8 @@ for (const job of jobs) {
   if (normalize(job).html) throw Error('자동 수집에서 저장 HTML을 사용할 수 없습니다.')
 }
 const db = openDb(':memory:')
-const collect = collector(db)
+const get = createClient()
+const collect = collector(db, get)
 const batch = []
 try {
   for (const job of jobs) {
@@ -38,6 +42,9 @@ try {
         )
     }
   }
+  const extra = await enrichNicheReviews(get, batch, observations(batch))
+  console.log('세부 장르 리뷰 추가 조회', extra)
+  if (extra.failed) console.warn('::warning::일부 세부 장르의 리뷰를 확인할 수 없습니다.')
   const report = publish(out, batch)
   console.log(
     report.asOf,

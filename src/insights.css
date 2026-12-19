@@ -1,0 +1,309 @@
+nav button,
+.brand {
+  white-space: nowrap;
+}
+.controls,
+.choice,
+.meter,
+.stack {
+  display: flex;
+  align-items: center;
+}
+.controls {
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-bottom: 2px;
+}
+.controls > span {
+  font-size: 14px;
+  color: var(--muted);
+  margin-left: auto;
+}
+.choice {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  gap: 10px;
+  white-space: nowrap;
+  border: 1px solid #c9c7c4;
+  border-radius: 8px;
+  padding: 0 12px;
+  max-width: 100%;
+  height: 45px;
+}
+.choice:focus-within {
+  outline: 3px solid #ffb19c;
+  outline-offset: 1px;
+}
+.choice select {
+  color: #252321;
+  font-size: 15px;
+  padding: 0 7px 0 0;
+  max-width: 285px;
+}
+.recommended {
+  color: #087865;
+}
+.prospects :is(td, th):first-child {
+  text-align: left;
+  padding-left: 18px;
+}
+.prospects td {
+  font-size: 15px;
+  padding-block: 13px;
+}
+.prospects td small {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.prospects td:first-child b {
+  font-size: 17px;
+}
+.prospects td:first-child a {
+  font-weight: 600;
+}
+.prospects th {
+  font-size: 14px;
+}
+.meter {
+  width: 100%;
+  gap: 12px;
+  justify-content: space-between;
+  font-weight: 650;
+}
+.meter span {
+  min-width: 46px;
+  flex: 1;
+  background: #f0ede9;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.meter i {
+  display: block;
+  height: 8px;
+  background: #fb592c;
+  border-radius: 10px;
+}
+.meter.positive i {
+  background: #1b9e8c;
+}
+.badge {
+  background: #efefee;
+  color: #585654;
+  font-size: 13px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.badge.pick {
+  background: #dcf6ee;
+  color: #056757;
+}
+.badge.wait {
+  background: #fff0e2;
+  color: #954217;
+}
+.reviewLink {
+  color: #a73512;
+  gap: 2px;
+  font-weight: 600;
+}
+.intel summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.intel .panel {
+  margin-top: 16px;
+}
+.topicGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 20px;
+}
+.topicRow {
+  border: 1px solid var(--edge);
+  padding: 14px 18px;
+  display: grid;
+  grid-template-columns: 115px 1fr 50px;
+  gap: 5px 14px;
+  text-align: left;
+  border-radius: 9px;
+  align-items: center;
+}
+.topicRow:hover,
+.topicRow[aria-pressed='true'] {
+  border-color: var(--orange);
+  background: #fff7f3;
+  color: #171717;
+}
+.stack {
+  height: 11px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.stack i {
+  height: 100%;
+  background: #f4572d;
+}
+.stack i + i {
+  background: #dbdad7;
+}
+.stack i:last-child {
+  background: #169d87;
+}
+.topicRow small {
+  grid-column: 2/-1;
+  font-size: 13px;
+  color: var(--muted);
+}
+.tagCount {
+  text-align: right;
+  font-weight: 600;
+}
+.hypothesis {
+  padding: 14px 18px;
+  background: #eff8f6;
+  border-left: 3px solid var(--teal);
+  font-size: 15px;
+  margin: 18px 0;
+  color: #16574d;
+  line-height: 1.75;
+}
+.appHead {
+  margin: 30px 0 15px;
+}
+@media (max-width: 1120px) {
+  nav {
+    gap: 8px;
+  }
+  .top {
+    gap: 18px;
+  }
+  .brand {
+    padding-right: 19px;
+    font-size: 23px;
+  }
+  nav button {
+    font-size: 15px;
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 915px) {
+  .top {
+    flex-wrap: wrap;
+    padding-top: 15px;
+    gap: 0;
+  }
+  .brand {
+    border: none;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    gap: 18px;
+    margin-top: 10px;
+  }
+  nav button {
+    padding: 10px 2px 12px;
+    flex-shrink: 0;
+  }
+  .topicGrid {
+    grid-template-columns: 1fr;
+  }
+  .controls > span {
+    margin: 0;
+  }
+}
+@media (max-width: 680px) {
+  .controls {
+    display: grid;
+    gap: 9px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .choice select {
+    max-width: none;
+  }
+  .intel .subhead {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .intel .subhead .choice {
+    height: 37px;
+  }
+  .topicRow {
+    padding: 12px;
+    grid-template-columns: 95px 1fr 36px;
+    font-size: 14px;
+    gap: 4px 9px;
+  }
+  .topicRow small {
+    font-size: 12px;
+  }
+  .intel .metrics strong .small {
+    font-size: 13px;
+  }
+  .prospects td:first-child,
+  .prospects th:first-child {
+    position: sticky;
+    left: 0;
+    background: #fff;
+    max-width: 138px;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    padding: 10px;
+    box-shadow: 1px 0 0 var(--edge);
+  }
+  .prospects th:first-child {
+    background: #f6f2ef;
+  }
+  .prospects td:first-child a {
+    min-width: 90px;
+    font-size: 13px;
+  }
+  .prospects td:first-child a svg {
+    flex: none;
+  }
+  .prospects td {
+    font-size: 14px;
+  }
+  nav {
+    gap: 11px;
+  }
+  nav button {
+    font-size: 14px;
+  }
+}
+.hypothesis span {
+  display: block;
+  margin-top: 3px;
+}
+.niche {
+  white-space: normal;
+  max-width: 245px;
+  min-width: 112px;
+  overflow-wrap: anywhere;
+}
+.niche summary {
+  cursor: pointer;
+  font-size: 13px;
+}
+.niche small {
+  font-size: 13px;
+  line-height: 1.5;
+  padding-block: 3px;
+}
+@media (max-width: 400px) {
+  nav {
+    gap: 0;
+    justify-content: space-between;
+  }
+  nav button {
+    font-size: 13px;
+    padding-inline: 0;
+  }
+}

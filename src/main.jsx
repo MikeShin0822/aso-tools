@@ -21,10 +21,12 @@ import {
 } from 'lucide-react'
 import { markets, modes, regions, topics, inferTopic, playSearch } from '../lib/catalog.js'
 import { summarize } from '../lib/metrics.js'
+import { themes } from '../lib/reviews.js'
 import { csv } from '../lib/export.js'
 import './style.css'
+import Insights from './Insights.jsx'
 
-const views = ['키워드 분석', '장르 비교', '수집 이력']
+const views = ['키워드 분석', '장르 비교', '수집 이력', '장르 발굴', '리뷰 분석']
 const statuses = { ok: '완료', partial: '일부 수집', empty: '후보 없음', failed: '수집 실패' }
 const sources = { chart: '무료 차트', velocity: '평가 증가' }
 const origins = {
@@ -43,7 +45,11 @@ async function request(path, body) {
   const response = await fetch(
     '/api/' + path,
     body
-      ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+      ? {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        }
       : {},
   )
   if (!response.ok) throw Error((await response.json()).error || '서버 응답 오류')
@@ -145,7 +151,12 @@ function Toolbar({ form, setForm, onSearch, busy }) {
       </div>
       {form.store !== 'apple' && (
         <>
-          <button className="more" type="button" aria-expanded={more} onClick={() => setMore(!more)}>
+          <button
+            className="more"
+            type="button"
+            aria-expanded={more}
+            onClick={() => setMore(!more)}
+          >
             <SlidersHorizontal size={14} /> Play 수집 옵션
             {upload ? ' · HTML 선택됨' : form.packages ? ' · 패키지 지정됨' : ''}
             <ChevronDown size={14} />
@@ -167,8 +178,8 @@ function Toolbar({ form, setForm, onSearch, busy }) {
               <a target="_blank" rel="noreferrer" href={playSearch(form)}>
                 Play 검색 페이지 열기 <ExternalLink size={13} />
               </a>{' '}
-              · 직접 저장한 HTML을 선택하면 Google Play 단독 모드에서 카드 순서를 읽습니다. 파일 원문은
-              저장하지 않습니다.
+              · 직접 저장한 HTML을 선택하면 Google Play 단독 모드에서 카드 순서를 읽습니다. 파일
+              원문은 저장하지 않습니다.
             </p>
             <input
               aria-label="Play 검색 HTML"
@@ -255,7 +266,10 @@ function ResultTable({ record }) {
               ['ratings', '평가 수'],
             ].map(([key, s]) => (
               <th key={key}>
-                <button aria-pressed={sort === key} onClick={() => setSort(sort === key ? null : key)}>
+                <button
+                  aria-pressed={sort === key}
+                  onClick={() => setSort(sort === key ? null : key)}
+                >
                   {s}
                   <ArrowDownUp size={13} />
                 </button>
@@ -338,10 +352,21 @@ function ResultTable({ record }) {
                   <td colSpan={7}>
                     <b>{a.title}</b> · {origins[a.origin]} · {a.id}
                     <div className="detailsMobile">
-                      <Category value={a.category} /> · 평점 {a.rating ? a.rating.toFixed(1) : '—'} ·{' '}
-                      {match[a.match]}
+                      <Category value={a.category} /> · 평점 {a.rating ? a.rating.toFixed(1) : '—'}{' '}
+                      · {match[a.match]}
                     </div>
                     {a.subtitle && <p>{a.subtitle}</p>}
+                    {!!a.reviews?.count && (
+                      <p>
+                        <b>공개 리뷰 {a.reviews.count}건</b> · 낮음 {a.reviews.low} · 보통{' '}
+                        {a.reviews.mid} · 높음 {a.reviews.high}
+                        <br />
+                        언급 주제　
+                        {Object.entries(a.reviews.topics)
+                          .map(([k, t]) => themes[k][0] + ' ' + t.mentions + '건')
+                          .join(' · ') || '분류된 주제 없음'}
+                      </p>
+                    )}
                     <div>
                       평가 수 변화 {delta(a.gained)}　 무료 게임 차트{' '}
                       {a.chartRank
@@ -370,16 +395,17 @@ function Details({ s }) {
       </summary>
       <div className="panel">
         <p>
-          검토한 항목 {s.scanned}개 · 평가 수 확인 {m.rated}/{m.count}개 · 관련 문구 포함 {m.matched}개 ·
-          무료 게임 TOP 25와 겹치는 게임 {m.chartHits}개{s.chartDate && ' (' + s.chartDate + ')'}
+          검토한 항목 {s.scanned}개 · 평가 수 확인 {m.rated}/{m.count}개 · 관련 문구 포함{' '}
+          {m.matched}개 · 무료 게임 TOP 25와 겹치는 게임 {m.chartHits}개
+          {s.chartDate && ' (' + s.chartDate + ')'}
         </p>
         <p>
           평가 증가 비교 {m.growthSample}개 · 하루 증가 중앙값 {display(m.perDay)} ·{' '}
           {m.baseline ? '기준 ' + stamp(m.baseline) : '24시간~35일 전 비교 이력 없음'}
         </p>
         <p>
-          경쟁 강도는 평가 수 중앙값과 제목 문구 포함률로 계산합니다. 수요 신호는 평가 증가 또는 무료
-          차트 순위의 대리 지표입니다. 실제 검색량은 알 수 없습니다.
+          경쟁 강도는 평가 수 중앙값과 제목 문구 포함률로 계산합니다. 수요 신호는 평가 증가 또는
+          무료 차트 순위의 대리 지표입니다. 실제 검색량은 알 수 없습니다.
         </p>
         <p>
           {s.mode === 'import'
@@ -428,7 +454,8 @@ function Report({ data, current, setCurrent, onTerm }) {
       </div>
       <p className="note">
         {notes[s.mode]}{' '}
-        {s.metrics.demand == null && '평가 증가나 차트 진입 근거가 부족하면 수요 판단을 보류합니다.'}
+        {s.metrics.demand == null &&
+          '평가 증가나 차트 진입 근거가 부족하면 수요 판단을 보류합니다.'}
       </p>
       {!!s.warnings.length && <div className="warn">{s.warnings.join(' / ')}</div>}
       {s.rows.length ? (
@@ -511,7 +538,15 @@ function Archive({ history, open, compare }) {
               <tr>
                 {(compare
                   ? ['장르', '국가', '수집 방식', '검색어', '경쟁 강도', '수요 신호', '수요 근거']
-                  : ['수집 일시 (KST)', '국가', '수집 방식', '검색어', '결과 수', '경쟁 강도', '상태']
+                  : [
+                      '수집 일시 (KST)',
+                      '국가',
+                      '수집 방식',
+                      '검색어',
+                      '결과 수',
+                      '경쟁 강도',
+                      '상태',
+                    ]
                 ).map((x) => (
                   <th key={x}>{x}</th>
                 ))}
@@ -564,8 +599,8 @@ function Archive({ history, open, compare }) {
       )}
       {compare && (
         <p className="note">
-          ‘—’는 근거 부족입니다. 평가 증가와 차트 점수는 서로 다른 지표입니다. 같은 게임이 여러 검색어에
-          포함될 수 있습니다.
+          ‘—’는 근거 부족입니다. 평가 증가와 차트 점수는 서로 다른 지표입니다. 같은 게임이 여러
+          검색어에 포함될 수 있습니다.
         </p>
       )}
     </>
@@ -630,7 +665,10 @@ function App() {
       const { file, ...input } = params
       if (file && file.size > 5_000_000) throw Error('5MB 이하의 HTML을 사용하세요.')
       if (input.store === 'apple') input.packages = ''
-      const entries = await request('collect', { ...input, html: file ? await file.text() : undefined })
+      const entries = await request('collect', {
+        ...input,
+        html: file ? await file.text() : undefined,
+      })
       show(entries)
       setHistory(await request('history'))
     } catch (e) {
@@ -657,17 +695,17 @@ function App() {
             Scout / ASO
           </div>
           <nav>
-            {views.map((item, i) => (
+            {[0, 3, 4, 1, 2].map((i) => (
               <button
                 disabled={disabled}
                 onClick={() => {
                   setView(i)
                   setError('')
                 }}
-                key={item}
+                key={views[i]}
                 aria-current={view === i ? 'page' : undefined}
               >
-                {item}
+                {views[i]}
               </button>
             ))}
           </nav>
@@ -680,7 +718,17 @@ function App() {
       <main className="wrap">
         <div className="title">
           <h1>{views[view]}</h1>
-          {view !== 0 ? (
+          {view >= 3 ? (
+            <a
+              className="outline"
+              href="https://github.com/MikeShin0822/aso-tools/tree/scout-data"
+              rel="noreferrer"
+              target="_blank"
+            >
+              <ExternalLink size={17} />
+              일일 보고서
+            </a>
+          ) : view !== 0 ? (
             <a className="outline" href="/api/export" download>
               <Download size={18} />
               전체 이력
@@ -702,6 +750,8 @@ function App() {
         )}
         {loading ? (
           <p role="status">이력 확인 중…</p>
+        ) : view >= 3 ? (
+          <Insights reviews={view === 4} showReviews={() => setView(4)} request={request} />
         ) : view !== 0 ? (
           <Archive key={view} history={history} open={open} compare={view === 1} />
         ) : (
@@ -716,8 +766,8 @@ function App() {
             {busy ? (
               <div className="empty" role="status">
                 <RefreshCw className="spin" />
-                <h3>스토어 데이터를 확인하고 있습니다.</h3>페이지별 요청 간격을 두고 수집합니다. 스토어에
-                따라 1분 이상 걸릴 수 있습니다.
+                <h3>스토어 데이터를 확인하고 있습니다.</h3>페이지별 요청 간격을 두고 수집합니다.
+                스토어에 따라 1분 이상 걸릴 수 있습니다.
               </div>
             ) : data.length ? (
               <Report data={data} current={current} setCurrent={setCurrent} onTerm={selectWord} />
@@ -726,8 +776,8 @@ function App() {
                 <ChartColumn size={32} />
                 <h2>첫 키워드를 수집해 보세요</h2>
                 <p>
-                  App Store는 무료 검색 API로, Google Play는 공개 카테고리와 상세 페이지로 경쟁 게임을
-                  찾습니다.
+                  App Store는 무료 검색 API로, Google Play는 공개 카테고리와 상세 페이지로 경쟁
+                  게임을 찾습니다.
                 </p>
                 <div className="terms">
                   {['복싱 게임', '골프 게임', '퍼즐 게임', '파쿠르', '축구 게임'].map((q) => (
@@ -741,7 +791,9 @@ function App() {
           </>
         )}
       </main>
-      <footer className="wrap">Scout / ASO　·　기록은 이 컴퓨터의 SQLite에 저장됩니다.</footer>
+      <footer className="wrap">
+        Scout / ASO　·　직접 수집한 기록은 이 컴퓨터의 SQLite에 저장됩니다.
+      </footer>
     </>
   )
 }

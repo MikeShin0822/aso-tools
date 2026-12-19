@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs'
 import { once } from 'node:events'
 import { pathToFileURL } from 'node:url'
 import { collector, openDb } from './lib/db.js'
+import { join } from 'node:path'
+import { insights, rules } from './lib/insights.js'
 import { Invalid } from './lib/catalog.js'
 
 const types = { html: 'text/html', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml' }
@@ -22,8 +24,26 @@ async function readJSON(req) {
     throw new Invalid('잘못된 JSON입니다.')
   }
 }
+const dailyUrl = 'https://raw.githubusercontent.com/MikeShin0822/aso-tools/scout-data/latest.json'
+
+export async function readDaily(transport = fetch) {
+  const res = await transport(dailyUrl, { signal: AbortSignal.timeout(12000), redirect: 'error' })
+  if (!res.ok) throw Error('HTTP ' + res.status)
+  const chunks = []
+  let size = 0
+  for await (const chunk of res.body) {
+    size += chunk.length
+    if (size > 4_000_000) throw Error('크기 제한 초과')
+    chunks.push(chunk)
+  }
+  const report = JSON.parse(Buffer.concat(chunks))
+  if (!Array.isArray(report?.groups) || !report.rules || !report.asOf)
+    throw Error('보고서 형식 오류')
+  return report
+}
 export function serve(db, collect = collector(db)) {
-  let busy = false
+  let busy = false,
+    cachedDaily
   return createServer(async (req, res) => {
     const json = (value, status = 200) => {
       res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' })
@@ -39,7 +59,7 @@ export function serve(db, collect = collector(db)) {
         (req.headers.origin && req.headers.origin !== 'http://' + host)
       )
         return json({ error: '로컬 접속만 허용됩니다.' }, 403)
-      const path = new URL(req.url, 'http://' + host).pathname
+      const { pathname: path, searchParams } = new URL(req.url, 'http://' + host)
       if (path === '/api/collect' && req.method === 'POST') {
         const input = await readJSON(req)
         if (busy) return json({ error: '다른 수집이 진행 중입니다.' }, 409)
@@ -51,6 +71,39 @@ export function serve(db, collect = collector(db)) {
         }
       }
       if (req.method !== 'GET') return json({ error: '지원하지 않는 요청입니다.' }, 405)
+      if (path === '/api/insights') {
+        const source = searchParams.get('source') || 'local'
+        if (source === 'local') return json(insights(db.recent(rules.window)))
+        if (source === 'batch') {
+          try {
+            return json(
+              JSON.parse(
+                readFileSync(join(process.env.SCOUT_OUTPUT || 'data/daily', 'latest.json'), 'utf8'),
+              ),
+            )
+          } catch {
+            return json(
+              { error: '로컬 배치 보고서가 없습니다. npm run daily 실행 후 다시 확인하세요.' },
+              404,
+            )
+          }
+        }
+        if (source !== 'daily') throw new Invalid('데이터 출처를 확인하세요.')
+        try {
+          if (!cachedDaily || Date.now() >= cachedDaily.until)
+            cachedDaily = { request: readDaily(), until: Date.now() + 60_000 }
+          return json(await cachedDaily.request)
+        } catch {
+          cachedDaily = null
+          return json(
+            {
+              error:
+                'GitHub 일일 보고서를 불러오지 못했습니다. 수집 기록이나 네트워크 연결을 확인하세요.',
+            },
+            502,
+          )
+        }
+      }
       if (path === '/api/history') return json(db.history())
       if (/^\/api\/run\/[a-f0-9-]{36}$/.test(path)) return json(db.run(path.slice(9)))
       if (path === '/api/export') {

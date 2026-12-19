@@ -11,7 +11,7 @@ import { createClient } from '../lib/network.js'
 import { collectStore, readChart } from '../lib/collectors.js'
 import { collector, openDb } from '../lib/db.js'
 import { csv } from '../lib/export.js'
-import { serve } from '../server.js'
+import { serve, readDaily } from '../server.js'
 
 const spec = normalize({ q: '복싱 게임', store: 'apple' })
 const play = normalize({ q: '진주', store: 'google' })
@@ -277,4 +277,30 @@ test('Loopback server validates requests and exposes history and exports', async
   assert.equal((await (await fetch(base + 'history')).json())[0].id, record.id)
   assert.equal((await (await fetch(base + 'run/' + record.run)).json())[0].q, 'puzzle')
   assert.equal((await (await fetch(base + 'export')).json()).status, 'empty')
+  const report = await (await fetch(base + 'insights')).json()
+  assert.equal(report.groups[0].verdict, 'wait')
+  assert.equal((await fetch(base + 'insights?source=https://example.org')).status, 400)
+})
+
+test('Daily dashboard reads the fixed public report and rejects invalid or unavailable data', async () => {
+  const report = { groups: [], rules: {}, asOf: '2026-12-12' }
+  assert.deepEqual(
+    await readDaily(async (url, options) => {
+      assert.equal(
+        url,
+        'https://raw.githubusercontent.com/MikeShin0822/aso-tools/scout-data/latest.json',
+      )
+      assert.equal(options.redirect, 'error')
+      return Response.json(report)
+    }),
+    report,
+  )
+  await assert.rejects(
+    readDaily(async () => Response.json({})),
+    /형식/,
+  )
+  await assert.rejects(
+    readDaily(async () => new Response('missing', { status: 404 })),
+    /404/,
+  )
 })

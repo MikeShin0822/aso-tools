@@ -50,7 +50,7 @@ jobs:
           fi
       - name: Collect stores and calculate opportunities
         run: npm run daily
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: scout-daily-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
