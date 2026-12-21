@@ -120,7 +120,17 @@ function useData() {
       if (!res.ok) throw Error()
       const result = await res.json()
       if (result?.schema !== 1 || !result.markets?.length || !result.asOf) throw Error()
-      setData((prev) => (prev?.updatedAt > result.updatedAt ? prev : result))
+      setData((prev) => {
+        if (prev?.updatedAt > result.updatedAt) return prev
+        // Retain a local reanalysis while the daily branch still has v1 for the same snapshot.
+        if (
+          prev?.updatedAt === result.updatedAt &&
+          prev?.rules?.version === 'discovery-2' &&
+          result.rules?.version === 'discovery-1'
+        )
+          return prev
+        return result
+      })
       setError('')
       last.current = Date.now()
     } catch {
