@@ -349,6 +349,11 @@ function download(stats, market) {
     '점수 산출일',
     '판정',
     '사유',
+    '최근 근거 가중치(%)',
+    '최근 평가 0건 앱',
+    '최근 지속 성장 앱',
+    '최근 비교 가능 앱',
+    '동일 Play 국가',
   ]
   const rows = stats.groups.map((g) => [
     stats.start,
@@ -366,6 +371,11 @@ function download(stats, market) {
     g.ratedDays,
     verdicts[g.verdict],
     g.reason,
+    g.evidence?.weight,
+    g.evidence?.zeros,
+    g.evidence?.sustained,
+    g.evidence?.matched,
+    g.shared?.join('/'),
   ])
   const text = [headers, ...rows]
     .map((row) => row.map((v) => '"' + String(v ?? '').replaceAll('"', '""') + '"').join(','))
@@ -386,6 +396,7 @@ function GenreTable({ stats, market, choose, full = false }) {
     ['competition', '경쟁'],
     ['demand', '수요'],
     ['score', '기회'],
+    ['weight', '최근 근거'],
     ['perDay', '평가 증가/일'],
     ['reviewCount', '리뷰'],
     ['verdict', '판정'],
@@ -404,7 +415,7 @@ function GenreTable({ stats, market, choose, full = false }) {
           .toLowerCase()
           .includes(q.toLowerCase().trim()),
     )
-    .map((g) => ({ ...g, size: g.ids.length }))
+    .map((g) => ({ ...g, size: g.ids.length, weight: g.evidence?.weight }))
   list.sort((a, b) => {
     const x = a[sort.id],
       y = b[sort.id]
@@ -499,6 +510,10 @@ function GenreTable({ stats, market, choose, full = false }) {
                 <td>{fmt(g.demand)}</td>
                 <td>
                   <strong>{fmt(g.score)}</strong>
+                </td>
+                <td>
+                  {g.weight != null ? g.weight + '%' : '—'}
+                  {g.shared && <small>동일 표본</small>}
                 </td>
                 <td>{fmt(g.perDay, 2)}</td>
                 <td>{g.reviewCount || '—'}</td>
@@ -746,6 +761,22 @@ function GenreDetail({ group: g, stats, market, close }) {
         <p className="notice">
           {g.reason} · 게임 {g.ids.length}개 · 일평균 평가 증가 {fmt(g.perDay, 2)}건
         </p>
+        {g.evidence && (
+          <p className="fine">
+            최근 관측 근거 가중치 {g.evidence.weight}% · 평가 0건 {g.evidence.zeros}/
+            {g.evidence.size}개 · 평가가 있는 게임 중앙값 {fmt(g.evidence.positiveMedian)}건 · 상위
+            3개 중앙값 {fmt(g.evidence.leaderMedian)}건 · 지속 성장{' '}
+            {g.evidence.matched
+              ? g.evidence.sustained + '/' + g.evidence.matched + '개'
+              : '집계 전'}
+          </p>
+        )}
+        {g.shared && (
+          <p className="notice">
+            동일한 게임과 평가 수가 관측된 Play 시장　{g.shared.join(' · ')}. 하나의 표본으로
+            해석하세요.
+          </p>
+        )}
         <GameList market={market} apps={stats.apps.filter((a) => g.ids.includes(a.id))} />
         <p className="fine">
           표본은 기간 안에 확인한 게임별 최신 리뷰 묶음입니다. 게임명을 선택하면 해당 스토어가
@@ -909,6 +940,66 @@ function Coverage({ data, span, select }) {
     </section>
   )
 }
+function Radar({ radar, market }) {
+  const [outside, setOutside] = useState(false)
+  if (!radar) return <p className="notice">비교 가능한 최근 무료 차트가 없습니다.</p>
+  const rows = radar.movers.filter((m) => m.store === market.store && (!outside || m.outside))
+  return (
+    <section className="box data-panel radar">
+      <div className="panel-head">
+        <h2>여러 나라에서 떠오른 게임</h2>
+        <label>
+          <input type="checkbox" checked={outside} onChange={(e) => setOutside(e.target.checked)} />{' '}
+          관련작 표본 밖만 보기
+        </label>
+      </div>
+      <p className="fine">
+        {radar.previous} → {radar.date} · {markets[market.store]} ·{' '}
+        {radar.coverage[market.store].join(' · ')}
+        <br />두 나라 이상에서 무료 TOP 25에 들어오거나 5계단 이상 오른 게임입니다. 선택 기간과
+        별개로 최근 차트 두 회를 비교합니다.
+      </p>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>게임</th>
+              <th>25위 내 진입</th>
+              <th>5계단 이상 상승</th>
+              <th>최고 순위</th>
+              <th>관련작 표본</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((m) => (
+              <tr key={m.id}>
+                <td>
+                  <a
+                    href={appLink({ ...market, country: Object.keys(m.ranks)[0] }, m.id)}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {m.title} <ExternalLink size={14} />
+                  </a>
+                </td>
+                <td>{m.entries.join(' · ') || '—'}</td>
+                <td>{m.climbs.join(' · ') || '—'}</td>
+                <td>{m.best}위</td>
+                <td>{m.outside ? '미포함' : '포함'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {!rows.length && <p className="missing">해당하는 게임이 없습니다.</p>}
+      <p className="fine">
+        표본 밖의 게임은 다음 키워드 후보입니다. 차트 진입만으로 출시일이나 유료 광고의 영향을 알 수
+        없습니다.
+      </p>
+    </section>
+  )
+}
+
 function Dashboard() {
   const { data, error, busy, load } = useData()
   const [view, setView] = useState(0),
@@ -1111,6 +1202,7 @@ function Dashboard() {
                   </div>
                 )}
                 {(span !== 1 || view === 1) && <Trend market={market} span={span} stats={stats} />}
+                {view === 1 && <Radar radar={data.radar} market={market} />}
                 <GenreTable
                   stats={stats}
                   market={market}
@@ -1143,7 +1235,11 @@ function Dashboard() {
             <p>
               장르별 경쟁·수요·기회는 유효한 일별 점수의 기간 중앙값입니다. 경쟁은 누적 평가 수와
               제목 일치율로, 수요는 같은 게임의 평가 증가로 추정합니다. 기회 점수는 √(수요 × (100 −
-              경쟁))입니다. 실제 검색량이나 매출은 알 수 없습니다.
+              경쟁))에{' '}
+              {data.rules.version === 'discovery-2'
+                ? '근거 가중치를 곱합니다. 평가가 있는 게임과 비교 가능한 게임의 비율, 비교작 수, 관측일을 반영하며 성공 확률은 아닙니다. 지속 성장 비율도 60% 이상이어야 추천합니다.'
+                : '기반합니다.'}{' '}
+              실제 검색량이나 매출은 알 수 없습니다.
             </p>
             <p>
               최근 8일에 3일 이상 관측하고 비교 가능한 게임이 3개 이상이며 관련 게임의 60% 이상일 때

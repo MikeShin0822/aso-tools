@@ -37,7 +37,7 @@ export async function readDaily(transport = fetch, dashboard = false) {
   let size = 0
   for await (const chunk of res.body) {
     size += chunk.length
-    if (size > 4_000_000) throw Error('크기 제한 초과')
+    if (size > 32_000_000) throw Error('크기 제한 초과')
     chunks.push(chunk)
   }
   const report = JSON.parse(Buffer.concat(chunks))

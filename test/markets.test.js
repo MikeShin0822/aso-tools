@@ -12,15 +12,15 @@ test('A runner with a surfing name does not inflate the water-sports cohort', ()
 })
 test('Seven localized markets collect every base genre exactly once per store', () => {
   const list = collectionPlan(jobs, markets)
-  assert.equal(list.length, 140)
+  assert.equal(list.length, 700)
   for (const nation of ['KR', 'JP', 'US', 'FR', 'DE', 'AU', 'CN']) {
     for (const source of ['apple', 'google']) {
       const tasks = list.filter((s) => s.country === nation && s.store === source)
-      assert.equal(new Set(tasks.map((s) => s.topic)).size, 10)
+      assert.equal(new Set(tasks.map((s) => s.topic)).size, 50)
       for (const s of tasks) assert.equal(inferTopic(s.q), s.topic, s.q)
     }
   }
-  assert.equal(collectionPlan(jobs).length, 20)
+  assert.equal(collectionPlan(jobs).length, 100)
   assert.equal(
     collectionPlan([{ ...jobs[0], store: 'google', packages: 'com.sample.one' }], markets).length,
     1,

@@ -15,8 +15,8 @@ if (!args.q && !args.batch) {
   process.exit(1)
 }
 const jobs = args.batch ? JSON.parse(readFileSync(args.batch, 'utf8')) : [args]
-if (!Array.isArray(jobs) || !jobs.length || jobs.length > 25)
-  throw Error('배치에는 검색 조건을 1~25개 넣으세요.')
+if (!Array.isArray(jobs) || !jobs.length || jobs.length > 60)
+  throw Error('배치에는 검색 조건을 1~60개 넣으세요.')
 const db = openDb(),
   collect = collector(db)
 try {

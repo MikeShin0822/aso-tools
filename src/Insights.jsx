@@ -78,7 +78,7 @@ function Discover({ groups, rules, open }) {
       </p>
       {groups[0].derived && (
         <p className="hypothesis">
-          수집한 게임 제목을 20개 세부 장르 규칙으로 분류했습니다. 개발사명 2개와 게임 3개 이상을
+          수집한 게임 제목을 32개 세부 장르 규칙으로 분류했습니다. 개발사명 2개와 게임 3개 이상을
           확인한 후보입니다. 장르명을 눌러 근거를 살펴보세요.
         </p>
       )}
@@ -143,6 +143,15 @@ function Discover({ groups, rules, open }) {
                   <td>{g.days}일</td>
                   <td>
                     {g.reason}
+                    {g.evidence && (
+                      <small>
+                        근거 {g.evidence.weight}% · 평가 0건 {g.evidence.zeros}개 · 지속 성장{' '}
+                        {g.evidence.matched
+                          ? g.evidence.sustained + '/' + g.evidence.matched
+                          : '집계 전'}
+                      </small>
+                    )}
+                    {g.shared && <small>동일 Play 표본 {g.shared.join(' · ')}</small>}
                     {g.chart != null && <small>무료 게임 차트 {g.chart}위</small>}
                   </td>
                   <td>
@@ -166,7 +175,8 @@ function Discover({ groups, rules, open }) {
         <p>
           기본 장르는 각 검색 조건의 상위 10개 검증 게임 중 제목이 관련된 게임을 모읍니다. 자동
           발굴은 검증된 전체 제목에서 분류한 뒤 평가 수가 많은 10개까지 남깁니다. 두 경우 모두 앱 ID
-          중복을 제거합니다. 경쟁은 누적 평가 수 중앙값과 제목 일치율로 계산합니다.
+          중복을 제거합니다. 2세대 모델은 평가가 있는 앱의 중앙값, 상위 3개 중앙값과 제목 일치율로
+          경쟁을 계산합니다.
         </p>
         <p>
           같은 게임을 18시간 이상 간격으로 관측해 게임별 일평균 평가 증가량의 중앙값을 구합니다. 그
@@ -175,7 +185,8 @@ function Discover({ groups, rules, open }) {
         </p>
         <p>
           관련 게임의 60% 이상이면서 최소 3개가 비교 가능해야 합니다. 기회 점수는 √(수요 × (100 −
-          경쟁))으로 계산합니다. 차트와 리뷰는 참고 자료입니다. 스토어별 집계 범위가 다르므로 같은
+          경쟁))에 표본 범위와 관측일에 따른 근거 가중치를 곱합니다. 비교작의 60% 이상이 지속
+          성장해야 추천합니다. 차트와 리뷰는 참고 자료입니다. 스토어별 집계 범위가 다르므로 같은
           출처 안에서 비교하세요.
         </p>
       </details>

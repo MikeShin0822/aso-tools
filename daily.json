@@ -1,12 +1,202 @@
 [
-  { "q": "복싱 게임", "topic": "boxing" },
-  { "q": "골프 게임", "topic": "golf" },
-  { "q": "퍼즐 게임", "topic": "puzzle" },
-  { "q": "파쿠르 게임", "topic": "parkour" },
-  { "q": "서핑 게임", "topic": "surfing" },
-  { "q": "테니스 게임", "topic": "tennis" },
-  { "q": "농구 게임", "topic": "basketball" },
-  { "q": "축구 게임", "topic": "football" },
-  { "q": "레이싱 게임", "topic": "racing" },
-  { "q": "전략 게임", "topic": "strategy" }
+  {
+    "q": "복싱 게임",
+    "topic": "boxing"
+  },
+  {
+    "q": "골프 게임",
+    "topic": "golf"
+  },
+  {
+    "q": "퍼즐 게임",
+    "topic": "puzzle"
+  },
+  {
+    "q": "파쿠르 게임",
+    "topic": "parkour"
+  },
+  {
+    "q": "서핑 게임",
+    "topic": "surfing"
+  },
+  {
+    "q": "테니스 게임",
+    "topic": "tennis"
+  },
+  {
+    "q": "농구 게임",
+    "topic": "basketball"
+  },
+  {
+    "q": "축구 게임",
+    "topic": "football"
+  },
+  {
+    "q": "레이싱 게임",
+    "topic": "racing"
+  },
+  {
+    "q": "전략 게임",
+    "topic": "strategy"
+  },
+  {
+    "q": "방 정리 게임",
+    "topic": "tidy"
+  },
+  {
+    "q": "색깔 분류 퍼즐",
+    "topic": "sort"
+  },
+  {
+    "q": "숨은그림찾기",
+    "topic": "hidden"
+  },
+  {
+    "q": "매치3 퍼즐",
+    "topic": "match3"
+  },
+  {
+    "q": "머지 게임",
+    "topic": "merge"
+  },
+  {
+    "q": "블록 퍼즐",
+    "topic": "block"
+  },
+  {
+    "q": "스도쿠",
+    "topic": "sudoku"
+  },
+  {
+    "q": "단어 퍼즐",
+    "topic": "word"
+  },
+  {
+    "q": "방탈출 게임",
+    "topic": "escape"
+  },
+  {
+    "q": "물리 퍼즐",
+    "topic": "physics"
+  },
+  {
+    "q": "주차 퍼즐",
+    "topic": "parking"
+  },
+  {
+    "q": "솔리테어",
+    "topic": "solitaire"
+  },
+  {
+    "q": "마작 게임",
+    "topic": "mahjong"
+  },
+  {
+    "q": "체스 게임",
+    "topic": "chess"
+  },
+  {
+    "q": "상식 퀴즈",
+    "topic": "trivia"
+  },
+  {
+    "q": "리듬 게임",
+    "topic": "rhythm"
+  },
+  {
+    "q": "색칠하기 게임",
+    "topic": "coloring"
+  },
+  {
+    "q": "옷입히기 게임",
+    "topic": "dressup"
+  },
+  {
+    "q": "펫 키우기",
+    "topic": "pet"
+  },
+  {
+    "q": "농장 게임",
+    "topic": "farming"
+  },
+  {
+    "q": "요리 게임",
+    "topic": "cooking"
+  },
+  {
+    "q": "도시 건설 게임",
+    "topic": "city"
+  },
+  {
+    "q": "타이쿤 게임",
+    "topic": "tycoon"
+  },
+  {
+    "q": "운전 시뮬레이터",
+    "topic": "driving"
+  },
+  {
+    "q": "샌드박스 게임",
+    "topic": "sandbox"
+  },
+  {
+    "q": "방치형 RPG",
+    "topic": "idle"
+  },
+  {
+    "q": "로그라이크 게임",
+    "topic": "rogue"
+  },
+  {
+    "q": "덱빌딩 게임",
+    "topic": "deck"
+  },
+  {
+    "q": "타워 디펜스",
+    "topic": "defense"
+  },
+  {
+    "q": "전쟁 전략 게임",
+    "topic": "war"
+  },
+  {
+    "q": "생존 게임",
+    "topic": "survival"
+  },
+  {
+    "q": "공포 게임",
+    "topic": "horror"
+  },
+  {
+    "q": "추리 게임",
+    "topic": "detective"
+  },
+  {
+    "q": "선택형 스토리 게임",
+    "topic": "story"
+  },
+  {
+    "q": "플랫포머 게임",
+    "topic": "platformer"
+  },
+  {
+    "q": "FPS 게임",
+    "topic": "shooter"
+  },
+  {
+    "q": "무한 달리기 게임",
+    "topic": "runner"
+  },
+  {
+    "q": "파티 미니게임",
+    "topic": "party"
+  },
+  {
+    "q": "낚시 게임",
+    "topic": "fishing"
+  },
+  {
+    "q": "힐링 ASMR 게임",
+    "topic": "relax"
+  }
 ]

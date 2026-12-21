@@ -1,0 +1,375 @@
+{
+  "tidy": [
+    "방 정리",
+    "PUZZLE",
+    "정리 청소 tidy cleanup cleaning aufräum rangement ménage 片付 掃除 整理 收纳",
+    [
+      "com.CircleGames.TidyRoom",
+      "find.tidy.house.sort.puzzle.game",
+      "puzzle.happy.tidy.room"
+    ]
+  ],
+  "sort": [
+    "색상 분류",
+    "PUZZLE",
+    "분류 색깔정렬 색상정렬 정렬퍼즐 colorsort watersort magicsort nutsort sortpuzzle sorting cutiesort sortgame sortstreak pocketsort yarnsort ballsort farbsort sortier tridecouleur trier ソート 色分 分类 排序",
+    [
+      "com.grandgames.magicsort",
+      "sort.casual.color.cat.puzzle.match",
+      "puzzle.yarn.sort.craze"
+    ]
+  ],
+  "hidden": [
+    "숨은그림찾기",
+    "PUZZLE",
+    "숨은그림 숨은물건 숨겨진물건 hiddenobject hiddenfolk findout wimmelbild objetscach アイテム探 物探 探し絵 找物 寻物 找东西",
+    [
+      "com.agavegames.findthecat2",
+      "com.easybrain.hidden.objects"
+    ]
+  ],
+  "match3": [
+    "매치 3",
+    "PUZZLE",
+    "매치3 3매치 match3 matchthree candycrush royalmatch jewel マッチ3 3マッチ 三消 消消乐 애니팡 캔디크러쉬 로얄매치",
+    [
+      "com.king.candycrushsaga",
+      "com.dreamgames.royalmatch"
+    ]
+  ],
+  "merge": [
+    "머지 퍼즐",
+    "PUZZLE",
+    "머지 merge fusion マージ 합치 합성 合并 合成",
+    [
+      "com.mergegames.gossipharbor",
+      "com.merge.cooking.theme.restaurant.food",
+      "com.merge.game.foodstars"
+    ]
+  ],
+  "block": [
+    "블록 퍼즐",
+    "PUZZLE",
+    "블록 블럭 blockblast blockpuz blockudoku blockspiel woodoku blocs ブロック 方块",
+    [
+      "com.block.juggle",
+      "com.blockblast.lite",
+      "com.mocacorp.block"
+    ]
+  ],
+  "sudoku": [
+    "스도쿠",
+    "PUZZLE",
+    "스도쿠 sudoku スウドク ナンプレ 数独",
+    [
+      "com.mocacorp.sudoku",
+      "com.mobirix.hamdoku",
+      "com.easybrain.sudoku.android"
+    ]
+  ],
+  "word": [
+    "단어 퍼즐",
+    "WORD",
+    "단어 낱말 가로세로 wordpuzzle wordgame wordscapes wordsearch wordconnect wordtile hexaword crossword wort mots ことば 言葉 クロスワード 文字 成语 填字",
+    [
+      "com.agavegames.wordtiles",
+      "com.agavegames.hexaword",
+      "com.peoplefun.wordcross"
+    ]
+  ],
+  "escape": [
+    "방탈출",
+    "PUZZLE",
+    "방탈출 탈출게임 escape évasion flucht 脱出 密室 逃脱",
+    [
+      "air.com.hfg.A100Doors",
+      "com.snapbreak.doors"
+    ]
+  ],
+  "physics": [
+    "물리 퍼즐",
+    "PUZZLE",
+    "물리 physics physik physique 物理 brainiton cuttherope braindots",
+    [
+      "com.orbital.brainiton",
+      "com.zeptolab.ctr.ads"
+    ]
+  ],
+  "parking": [
+    "주차 퍼즐",
+    "PUZZLE",
+    "주차 parking parkplatz carjam trafficjam busjam busfever 駐車 停车",
+    [
+      "com.lszenlamzr.parkingjam",
+      "gridplus.busjam.carpuzzle"
+    ]
+  ],
+  "solitaire": [
+    "솔리테어",
+    "CARD",
+    "솔리테어 solitaire solitär klondike freecell ソリティア 接龙 蜘蛛纸牌",
+    [
+      "com.mobilityware.solitaire",
+      "com.microsoft.microsoftsolitairecollection"
+    ]
+  ],
+  "mahjong": [
+    "마작",
+    "BOARD",
+    "마작 mahjong mahjongg 麻雀 マージャン 麻将",
+    [
+      "com.vitastudio.mahjong",
+      "com.nebula.mahjongtile",
+      "com.aiming.hololive.mahjong"
+    ]
+  ],
+  "chess": [
+    "체스",
+    "BOARD",
+    "체스 chess schach échecs チェス 国际象棋",
+    [
+      "com.chess",
+      "org.lichess.mobileapp"
+    ]
+  ],
+  "trivia": [
+    "퀴즈",
+    "TRIVIA",
+    "퀴즈 trivia quiz wissen クイズ 答题 猜谜",
+    [
+      "com.etermax.preguntados.lite",
+      "com.etermax.trivia.preguntados2"
+    ]
+  ],
+  "rhythm": [
+    "리듬",
+    "MUSIC",
+    "리듬 rhythm musicgame pianotiles magictiles rythme 音ゲー リズム 音楽ゲーム 节奏 音游",
+    [
+      "com.youmusic.magictiles",
+      "com.rayark.cytus2"
+    ]
+  ],
+  "coloring": [
+    "색칠하기",
+    "CASUAL",
+    "색칠 컬러링 coloring colourby colorby ausmal malbuch coloriage 塗り絵 ぬりえ 填色 涂色",
+    [
+      "com.pixel.art.coloring.color.number",
+      "com.tfgco.apps.coloring.free.color.by.number"
+    ]
+  ],
+  "dressup": [
+    "패션·코디",
+    "CASUAL",
+    "옷입히 코디 패션 dressup fashion makeover anzieh modejeu habillage 着せ替 きせかえ 换装 装扮",
+    [
+      "com.crowdstar.covetfashion",
+      "com.cocoplay.fashion.style"
+    ]
+  ],
+  "pet": [
+    "반려동물",
+    "SIMULATION",
+    "펫키우 반려동물 virtualpet mytalking tamagotchi talkingtom haustier animalvirtuel animauxvirtuels ペット たまごっち 宠物 电子宠物",
+    [
+      "com.outfit7.mytalkingtom2",
+      "me.pou.app",
+      "com.outfit7.mytalkingangela2"
+    ]
+  ],
+  "farming": [
+    "농장 경영",
+    "SIMULATION",
+    "농장 농사 farm hayday township bauernhof ferme 農場 牧場 农场 农庄",
+    [
+      "com.supercell.hayday",
+      "com.playrix.township"
+    ]
+  ],
+  "cooking": [
+    "요리·식당",
+    "SIMULATION",
+    "요리 식당 레스토랑 cook restaurant chef koch küche cuisine 料理 レストラン 烹饪 餐厅",
+    [
+      "com.nordcurrent.canteenhd",
+      "com.merge.cooking.theme.restaurant.food",
+      "io.supercent.pizzaidle"
+    ]
+  ],
+  "city": [
+    "도시 건설",
+    "SIMULATION",
+    "도시건설 도시만들기 심시티 citybuild simcity cityisland theotown township städtebau stadtbau constructiondeville 街づく 街作 都市建 城市 模拟城市",
+    [
+      "com.ea.game.simcitymobile_row",
+      "info.flowersoft.theotown.theotown",
+      "com.playrix.township"
+    ]
+  ],
+  "tycoon": [
+    "타이쿤",
+    "SIMULATION",
+    "타이쿤 경영 tycoon magnate gestion 経営 タイクーン 经营 大亨",
+    [
+      "com.fluffyfairygames.idleminertycoon",
+      "com.codigames.idle.theme.park.tycoon"
+    ]
+  ],
+  "driving": [
+    "운전 시뮬레이션",
+    "SIMULATION",
+    "운전 드라이빙 driving trucksim bussimulator fahrsimulator fahrschule conduite simulateurdecamion 運転 ドライブ 驾驶 卡车",
+    [
+      "com.ovilex.drivingschool2017",
+      "com.zuuks.truck.simulator.euro"
+    ]
+  ],
+  "sandbox": [
+    "샌드박스",
+    "SIMULATION",
+    "샌드박스 마인크래프트 sandbox worldbox minecraft blockcraft peopleplayground bacàsable サンドボックス マインクラフト 沙盒 我的世界",
+    [
+      "com.mkarpenko.worldbox",
+      "com.fungames.blockcraft",
+      "com.mojang.minecraftpe"
+    ]
+  ],
+  "idle": [
+    "방치형 RPG",
+    "ROLE_PLAYING",
+    "방치 키우기 idle afk 放置 挂机",
+    [
+      "com.zozicgames.kingswordidle",
+      "com.blackhammer.ember",
+      "com.lilithgame.hgame.gp"
+    ]
+  ],
+  "rogue": [
+    "로그라이크",
+    "ROLE_PLAYING",
+    "로그라이 roguelike roguelite soulknight archero ローグライ 肉鸽 肉鸽类",
+    [
+      "com.ChillyRoom.DungeonShooter",
+      "com.dxx.firenow"
+    ]
+  ],
+  "deck": [
+    "덱 빌딩",
+    "CARD",
+    "덱빌 덱구축 deckbuild deckbau デッキ構築 卡组构筑 卡牌构筑 slaythespire",
+    [
+      "com.humble.SlayTheSpire",
+      "com.piratesoutlaws.fabledgame"
+    ]
+  ],
+  "defense": [
+    "타워 디펜스",
+    "STRATEGY",
+    "디펜스 타워방어 defense defence défense ディフェンス 塔防 bloonstd",
+    [
+      "com.ninjakiwi.bloonstd6",
+      "com.ironhidegames.android.kingdomrush",
+      "com.cookapps.roaddefense"
+    ]
+  ],
+  "war": [
+    "전쟁 전략",
+    "STRATEGY",
+    "topwar riseofkingdoms 전쟁 정복 군대 warfare worldwar warstrategy conquest krieg guerre 戦争 争覇 战争 三国",
+    [
+      "com.lilithgame.roc.gp",
+      "com.topwar.gp"
+    ]
+  ],
+  "survival": [
+    "생존",
+    "ADVENTURE",
+    "생존 서바이벌 surviv überleben survie サバイバル 生存 求生",
+    [
+      "zombie.survival.craft.z",
+      "com.dts.freefireth"
+    ]
+  ],
+  "horror": [
+    "공포",
+    "ADVENTURE",
+    "공포 호러 horror scary grusel horreur ホラー 恐怖 惊悚 granny",
+    [
+      "com.dvloper.granny",
+      "com.dvloper.grannychaptertwo"
+    ]
+  ],
+  "detective": [
+    "추리·미스터리",
+    "ADVENTURE",
+    "추리 탐정 미스터리 detective mystery murder detektiv détective mystère 探偵 推理 侦探 破案",
+    [
+      "com.prettysimple.criminalcase",
+      "com.wooga.junes_journey_hidden_object_mystery_game"
+    ]
+  ],
+  "story": [
+    "인터랙티브 스토리",
+    "SIMULATION",
+    "선택형 연애시뮬 비주얼노벨 스토리게임 interactivestory interactivestories choices episode romance otome interaktivegeschicht histoireinteractive histoiresinteractives 乙女 恋愛 ノベル 互动剧情 互动小说",
+    [
+      "com.episodeinteractive.android.catalog",
+      "com.pixelberrystudios.choices"
+    ]
+  ],
+  "platformer": [
+    "플랫포머",
+    "ARCADE",
+    "플랫포머 횡스크롤 platformer platformgame supercatbros rayman jumpandrun plateforme 横スクロール ジャンプアクション 平台跳跃",
+    [
+      "com.fdg.SuperCatBros.gp",
+      "com.gameloft.android.ANMP.GloftROHM"
+    ]
+  ],
+  "shooter": [
+    "1인칭 슈팅",
+    "ACTION",
+    "fps 1인칭 firstperson egoshooter 第一人称 一人称 standoff2 criticalops",
+    [
+      "com.axlebolt.standoff2",
+      "com.criticalforceentertainment.criticalops"
+    ]
+  ],
+  "runner": [
+    "무한 러너",
+    "ARCADE",
+    "무한달리기 러너 runner endlessrun subwaysurf templerun endlosläufer courseinfinie ランニング ランナー 跑酷 无尽奔跑",
+    [
+      "com.kiloo.subwaysurf",
+      "com.imangi.templerun2"
+    ]
+  ],
+  "party": [
+    "파티·미니게임",
+    "CASUAL",
+    "파티게임 미니게임 party minigame partyspiel minijeu jeudefête パーティ ミニゲーム 派对 小游戏",
+    [
+      "com.JindoBlu.OfflineGames",
+      "com.kitkagames.fallbuddies"
+    ]
+  ],
+  "fishing": [
+    "낚시",
+    "SPORTS",
+    "낚시 fishing angeln angelspiel pêche 釣り フィッシング 钓鱼",
+    [
+      "com.tensquaregames.letsfish2"
+    ]
+  ],
+  "relax": [
+    "힐링·ASMR",
+    "CASUAL",
+    "힐링 asmr relax antistress satisfying entspann 癒し リラックス 解压 治愈",
+    [
+      "com.JindoBlu.Antistress",
+      "com.u1.relax.minigame3",
+      "com.playstrom.keycap"
+    ]
+  ]
+}
