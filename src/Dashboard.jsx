@@ -38,6 +38,7 @@ import {
 import { regions, markets, playUrl } from '../lib/catalog.js'
 import { themes } from '../lib/reviews.js'
 import './dashboard.css'
+import Opportunity from './Opportunity.jsx'
 
 const hosted = import.meta.env.MODE === 'standalone'
 const repo = 'https://github.com/MikeShin0822/aso-tools'
@@ -45,7 +46,7 @@ const raw =
   'https://raw.githubusercontent.com/MikeShin0822/aso-tools/refs/heads/scout-data/dashboard.json'
 const localBatch = !hosted && new URLSearchParams(location.search).get('source') === 'batch'
 const url = hosted ? raw : '/api/dashboard' + (localBatch ? '?source=batch' : '')
-const tabs = ['대시보드', '장르 분석', '리뷰 분석', '수집 현황']
+const tabs = ['대시보드', '장르 분석', '리뷰 분석', '수집 현황', '시장 기회']
 const titles = ['시장 대시보드', ...tabs.slice(1)]
 const periods = { 1: '일간', 7: '주간', 30: '월간' }
 const icons = {
@@ -122,6 +123,12 @@ function useData() {
       if (result?.schema !== 1 || !result.markets?.length || !result.asOf) throw Error()
       setData((prev) => {
         if (prev?.updatedAt > result.updatedAt) return prev
+        if (
+          prev?.updatedAt === result.updatedAt &&
+          prev?.markets?.[0]?.opportunity &&
+          !result.markets[0].opportunity
+        )
+          return prev
         // Retain a local reanalysis while the daily branch still has v1 for the same snapshot.
         if (
           prev?.updatedAt === result.updatedAt &&
@@ -952,7 +959,8 @@ function Coverage({ data, span, select }) {
 }
 function Radar({ radar, market }) {
   const [outside, setOutside] = useState(false)
-  if (!radar) return <p className="notice">비교 가능한 최근 무료 차트가 없습니다.</p>
+  if (!radar?.previous || !radar.coverage?.[market.store]?.length)
+    return <p className="notice">비교 가능한 최근 무료 차트가 없습니다.</p>
   const rows = radar.movers.filter((m) => m.store === market.store && (!outside || m.outside))
   return (
     <section className="box data-panel radar">
@@ -1012,7 +1020,9 @@ function Radar({ radar, market }) {
 
 function Dashboard() {
   const { data, error, busy, load } = useData()
-  const [view, setView] = useState(0),
+  const [view, setView] = useState(
+      new URLSearchParams(location.search).get('view') === 'overview' ? 0 : 4,
+    ),
     [country, setCountry] = useState('KR'),
     [store, setStore] = useState('apple'),
     [span, setSpan] = useState(1)
@@ -1051,9 +1061,9 @@ function Dashboard() {
             Scout / ASO
           </button>
           <nav>
-            {tabs.map((t, i) => (
-              <button key={t} aria-current={view === i ? 'page' : undefined} onClick={() => go(i)}>
-                {t}
+            {[0, 4, 1, 2, 3].map((i) => (
+              <button key={i} aria-current={view === i ? 'page' : undefined} onClick={() => go(i)}>
+                {tabs[i]}
               </button>
             ))}
           </nav>
@@ -1082,15 +1092,20 @@ function Dashboard() {
             <h1>{titles[view]}</h1>
             {stats && (
               <p className="period-text">
-                {span === 1
-                  ? dayLabel(day) +
-                    '　' +
-                    new Date(day).toLocaleDateString('ko-KR', { weekday: 'long', timeZone: 'UTC' })
-                  : dayLabel(stats.start) +
-                    ' – ' +
-                    dayLabel(day) +
-                    '　' +
-                    (view === 3 ? '전체 시장' : stats.days + '/' + span + '일 관측')}
+                {view === 4
+                  ? dayLabel(day) + ' 기준　·　최근 7일 성장과 수요 비교'
+                  : span === 1
+                    ? dayLabel(day) +
+                      '　' +
+                      new Date(day).toLocaleDateString('ko-KR', {
+                        weekday: 'long',
+                        timeZone: 'UTC',
+                      })
+                    : dayLabel(stats.start) +
+                      ' – ' +
+                      dayLabel(day) +
+                      '　' +
+                      (view === 3 ? '전체 시장' : stats.days + '/' + span + '일 관측')}
               </p>
             )}
           </div>
@@ -1138,20 +1153,22 @@ function Dashboard() {
                   </Choice>
                 </>
               )}
-              <div className="switch" aria-label="조회 기간">
-                {Object.entries(periods).map(([k, name]) => (
-                  <button
-                    key={k}
-                    aria-pressed={span === +k}
-                    onClick={() => {
-                      setSpan(+k)
-                      setTag('')
-                    }}
-                  >
-                    {name}
-                  </button>
-                ))}
-              </div>
+              {view !== 4 && (
+                <div className="switch" aria-label="조회 기간">
+                  {Object.entries(periods).map(([k, name]) => (
+                    <button
+                      key={k}
+                      aria-pressed={span === +k}
+                      onClick={() => {
+                        setSpan(+k)
+                        setTag('')
+                      }}
+                    >
+                      {name}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -1185,14 +1202,30 @@ function Dashboard() {
             }}
           />
         ) : (
-          <React.Fragment key={market.country + market.store + span}>
+          <React.Fragment key={view === 4 ? 'opportunities' : market.country + market.store + span}>
             {market.country === 'CN' && market.store === 'google' && (
               <p className="notice">
                 중국 지역 코드로 조회한 Play 공개 표본입니다. 중국 내 Android 시장을 대표하지
                 않습니다.
               </p>
             )}
-            {!stats.days ? (
+            {view === 4 ? (
+              <Opportunity
+                market={market}
+                asOf={data.asOf}
+                markets={area}
+                onMarket={(c, s) => {
+                  setCountry(c)
+                  setStore(s)
+                  window.scrollTo(0, 0)
+                }}
+                onOpen={(key) => {
+                  go(1)
+                  setSpan(1)
+                  setDetail(key)
+                }}
+              />
+            ) : !stats.days ? (
               <p className="notice">
                 선택한 기간에 유효한 관측이 없습니다. 수집 현황에서 마지막 관측과 누락을 확인하세요.
               </p>
@@ -1235,7 +1268,7 @@ function Dashboard() {
         {stats && (
           <details className="box help">
             <summary>
-              <CircleHelp size={17} /> 지표를 읽는 법
+              <CircleHelp size={17} /> 기존 장르 분석 지표를 읽는 법
             </summary>
             <p>
               한국 시간 기준 일간은 기준일 하루, 주간과 월간은 기준일을 포함한 최근 7일과

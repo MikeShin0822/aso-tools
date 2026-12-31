@@ -606,7 +606,15 @@ function Archive({ history, open, compare }) {
     </>
   )
 }
-const initial = { q: '복싱 게임', topic: 'auto', country: 'KR', store: 'both', packages: '' }
+const params = new URLSearchParams(location.search)
+const term = params.get('q')?.trim().slice(0, 80)
+const initial = {
+  q: term || '복싱 게임',
+  topic: 'auto',
+  country: Object.hasOwn(regions, params.get('country')) ? params.get('country') : 'KR',
+  store: Object.hasOwn(markets, params.get('store')) ? params.get('store') : 'both',
+  packages: term ? (params.get('packages') || '').slice(0, 180) : '',
+}
 function App() {
   const [view, setView] = useState(0),
     [form, setForm] = useState(initial),
@@ -651,7 +659,7 @@ function App() {
     request('history')
       .then(async (saved) => {
         setHistory(saved)
-        if (saved.length) show(await request('run/' + saved[0].run))
+        if (!term && saved.length) show(await request('run/' + saved[0].run))
       })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false))

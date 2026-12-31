@@ -1,7 +1,7 @@
 import { readFileSync, appendFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createClient } from './lib/network.js'
-import { readRadar } from './lib/radar.js'
+import { readRadar, enrichChartReleases } from './lib/radar.js'
 import { observations, dayKey } from './lib/insights.js'
 import { enrichNicheReviews, collectStore } from './lib/collectors.js'
 import { publish } from './lib/report.js'
@@ -62,6 +62,10 @@ try {
       .at(-1),
   )
   radar = await readRadar(get, asOf, batch)
+  if (radar) {
+    const counts = await enrichChartReleases(get, radar, asOf)
+    console.log('차트 출시일 조회', counts)
+  }
 } catch {
   console.warn('::warning::무료 차트 비교를 건너뜁니다.')
 }

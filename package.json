@@ -13,6 +13,7 @@
     "test": "node --test",
     "collect": "node collect.js",
     "daily": "node daily.js",
+    "rebuild:dashboard": "node rebuild-dashboard.js",
     "build:dashboard": "vite build --mode standalone --outDir dist-dashboard",
     "export:dashboard": "node export-dashboard.js"
   },
